@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMB Restaurant - Complete Food Ordering System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* =========== GLOBAL STYLES =========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background-color: #f9f5f0;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* =========== NAVIGATION =========== */
+        .navbar {
+            background: linear-gradient(135deg, #8b0000 0%, #5a0000 100%);
+            padding: 15px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            color: #ffcc00;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 204, 0, 0.2);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #ffcc00;
+            color: #8b0000;
+        }
+
+        .btn-primary:hover {
+            background: #ff9900;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #8b0000;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #a30000;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        /* =========== MAIN CONTENT =========== */
+        .main-content {
+            padding-top: 80px;
+            min-height: calc(100vh - 150px);
+            padding-bottom: 50px;
+        }
+
+        .page-title {
+            color: #8b0000;
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ffcc00;
+        }
+
+        /* =========== AUTH FORMS =========== */
+        .auth-container {
+            max-width: 400px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .auth-header {
+            background: linear-gradient(135deg, #8b0000 0%, #5a0000 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .auth-header h1 {
+            color: #ffcc00;
+            margin-bottom: 5px;
+        }
+
+        .auth-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #8b0000;
+        }
+
+        .btn-block {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* =========== MENU STYLES =========== */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .menu-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .menu-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .menu-content {
+            padding: 20px;
+        }
+
+        .menu-price {
+            color: #8b0000;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        /* =========== CART STYLES =========== */
+        .cart-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .cart-total {
+            text-align: right;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #8b0000;
+        }
+
+        /* =========== ORDER STYLES =========== */
+        .order-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .order-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-accepted {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-preparing {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-delivered {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* =========== ADMIN DASHBOARD =========== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .stat-card .count {
+            font-size: 32px;
+            font-weight: bold;
+            color: #8b0000;
+        }
+
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .orders-table th {
+            background: linear-gradient(135deg, #8b0000 0%, #5a0000 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .orders-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .orders-table tr:hover {
+            background: #f9f5f0;
+        }
+
+        /* =========== MODAL =========== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #8b0000;
+        }
+
+        /* =========== FOOTER =========== */
+        .footer {
+            background: #2c2c2c;
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+        }
+
+        /* =========== RESPONSIVE =========== */
+        @media (max-width: 768px) {
+            .nav-links {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+
+            .main-content {
+                padding-top: 120px;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .orders-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .auth-container {
+                margin: 20px auto;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .cart-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation will be injected by JavaScript -->
+    <div id="navbar"></div>
+
+    <!-- Main Content Area -->
+    <div class="container main-content" id="content">
+        <!-- Content will be injected by JavaScript -->
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="container">
+            <p>&copy; 2024 BMB Restaurant. All rights reserved.</p>
+            <p>Contact: +91 7275726604 | bmb.hqq@gmail.com</p>
+            <p style="margin-top: 10px; font-size: 14px;">
+                <a href="#" onclick="showAdminLogin()" style="color: #ffcc00; text-decoration: none;">Admin Login</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- JavaScript Application -->
+    <script>
+        // =========== DATABASE (Local Storage) ===========
+        class Database {
+            constructor() {
+                this.initDatabase();
+            }
+
+            initDatabase() {
+                // Initialize users
+                if (!localStorage.getItem('bmb_users')) {
+                    const users = [
+                        {
+                            id: 1,
+                            name: "Admin",
+                            email: "admin@bmb.com",
+                            phone: "9999999999",
+                            password: "admin123",
+                            role: 'admin',
+                            created_at: new Date().toISOString()
+                        }
+                    ];
+                    localStorage.setItem('bmb_users', JSON.stringify(users));
+                }
+
+                // Initialize menu items
+                if (!localStorage.getItem('bmb_menu')) {
+                    const menuItems = [
+                        {
+                            id: 1,
+                            name: "BMB Special Thali",
+                            description: "Complete traditional meal with 6 dishes, rice, roti, dessert",
+                            price: 350,
+                            image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80",
+                            category: "Thali"
+                        },
+                        {
+                            id: 2,
+                            name: "Paneer Butter Masala",
+                            description: "Creamy cottage cheese in rich tomato gravy",
+                            price: 280,
+                            image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80",
+                            category: "Main Course"
+                        },
+                        {
+                            id: 3,
+                            name: "Chicken Biryani",
+                            description: "Aromatic basmati rice with tender chicken pieces",
+                            price: 320,
+                            image: "https://images.unsplash.com/photo-1563379091339-03246963d9d6?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80",
+                            category: "Biryani"
+                        },
+                        {
+                            id: 4,
+                            name: "Garlic Naan",
+                            description: "Soft bread with garlic butter topping",
+                            price: 60,
+                            image: "https://images.unsplash.com/photo-1563379091339-03246963d9d6?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80",
+                            category: "Breads"
+                        },
+                        {
+                            id: 5,
+                            name: "Mango Lassi",
+                            description: "Refreshing yogurt drink with mango",
+                            price: 90,
+                            image: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80",
+                            category: "Beverages"
+                        },
+                        {
+                            id: 6,
+                            name: "Gulab Jamun",
+                            description: "Soft milk balls in sugar syrup",
+                            price: 120,
+                            image: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80",
+                            category: "Dessert"
+                        }
+                    ];
+                    localStorage.setItem('bmb_menu', JSON.stringify(menuItems));
+                }
+
+                // Initialize orders
+                if (!localStorage.getItem('bmb_orders')) {
+                    localStorage.setItem('bmb_orders', JSON.stringify([]));
+                }
+
+                // Initialize cart
+                if (!localStorage.getItem('bmb_cart')) {
+                    localStorage.setItem('bmb_cart', JSON.stringify([]));
+                }
+
+                // Initialize session
+                if (!localStorage.getItem('bmb_session')) {
+                    localStorage.setItem('bmb_session', JSON.stringify({}));
+                }
+            }
+
+            // User methods
+            getUsers() {
+                return JSON.parse(localStorage.getItem('bmb_users')) || [];
+            }
+
+            saveUsers(users) {
+                localStorage.setItem('bmb_users', JSON.stringify(users));
+            }
+
+            // Menu methods
+            getMenuItems() {
+                return JSON.parse(localStorage.getItem('bmb_menu')) || [];
+            }
+
+            getMenuItem(id) {
+                const items = this.getMenuItems();
+                return items.find(item => item.id === id);
+            }
+
+            // Order methods
+            getOrders() {
+                return JSON.parse(localStorage.getItem('bmb_orders')) || [];
+            }
+
+            saveOrders(orders) {
+                localStorage.setItem('bmb_orders', JSON.stringify(orders));
+            }
+
+            // Cart methods
+            getCart() {
+                return JSON.parse(localStorage.getItem('bmb_cart')) || [];
+            }
+
+            saveCart(cart) {
+                localStorage.setItem('bmb_cart', JSON.stringify(cart));
+            }
+
+            // Session methods
+            getSession() {
+                return JSON.parse(localStorage.getItem('bmb_session')) || {};
+            }
+
+            saveSession(session) {
+                localStorage.setItem('bmb_session', JSON.stringify(session));
+            }
+
+            clearSession() {
+                localStorage.setItem('bmb_session', JSON.stringify({}));
+            }
+        }
+
+        // =========== APPLICATION STATE ===========
+        const db = new Database();
+        let currentUser = db.getSession().user || null;
+
+        // =========== ROUTER ===========
+        class Router {
+            constructor() {
+                this.routes = {
+                    '/': this.showHome,
+                    '/login': this.showLogin,
+                    '/register': this.showRegister,
+                    '/menu': this.showMenu,
+                    '/cart': this.showCart,
+                    '/my-orders': this.showMyOrders,
+                    '/admin/login': this.showAdminLogin,
+                    '/admin/dashboard': this.showAdminDashboard
+                };
+                this.init();
+            }
+
+            init() {
+                // Handle browser back/forward
+                window.addEventListener('popstate', () => this.route());
+
+                // Initial route
+                this.route();
+            }
+
+            navigate(path) {
+                history.pushState({}, '', path);
+                this.route();
+            }
+
+            route() {
+                const path = window.location.pathname;
+                const handler = this.routes[path] || this.showNotFound;
+                handler.call(this);
+            }
+
+            showHome() {
+                renderHome();
+            }
+
+            showLogin() {
+                renderLogin();
+            }
+
+            showRegister() {
+                renderRegister();
+            }
+
+            showMenu() {
+                renderMenu();
+            }
+
+            showCart() {
+                if (!currentUser) {
+                    this.navigate('/login');
+                    return;
+                }
+                renderCart();
+            }
+
+            showMyOrders() {
+                if (!currentUser) {
+                    this.navigate('/login');
+                    return;
+                }
+                renderMyOrders();
+            }
+
+            showAdminLogin() {
+                renderAdminLogin();
+            }
+
+            showAdminDashboard() {
+                if (!currentUser || currentUser.role !== 'admin') {
+                    this.navigate('/admin/login');
+                    return;
+                }
+                renderAdminDashboard();
+            }
+
+            showNotFound() {
+                renderNotFound();
+            }
+        }
+
+        const router = new Router();
+
+        // =========== RENDER FUNCTIONS ===========
+        function renderNavbar() {
+            const navbar = document.getElementById('navbar');
+            const cart = db.getCart();
+            const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+
+            let navHTML = `
+                <div class="navbar">
+                    <div class="container nav-container">
+                        <a href="/" class="logo" onclick="router.navigate('/'); return false;">BMB Restaurant</a>
+                        <div class="nav-links">
+                            <a href="/" onclick="router.navigate('/'); return false;">Home</a>
+                            <a href="/menu" onclick="router.navigate('/menu'); return false;">Menu</a>
+            `;
+
+            if (currentUser) {
+                navHTML += `
+                    <a href="/my-orders" onclick="router.navigate('/my-orders'); return false;">My Orders</a>
+                    <a href="/cart" onclick="router.navigate('/cart'); return false;">
+                        Cart <span style="background: #ffcc00; color: #8b0000; border-radius: 50%; padding: 2px 8px; font-size: 12px;">${cartCount}</span>
+                    </a>
+                    <a href="#" onclick="logout()" class="btn btn-secondary">Logout</a>
+                    <span style="color: #ffcc00;">${currentUser.name}</span>
+                `;
+
+                if (currentUser.role === 'admin') {
+                    navHTML += `
+                        <a href="/admin/dashboard" onclick="router.navigate('/admin/dashboard'); return false;" class="btn btn-primary">
+                            Admin Panel
+                        </a>
+                    `;
+                }
+            } else {
+                navHTML += `
+                    <a href="/login" onclick="router.navigate('/login'); return false;" class="btn btn-primary">Login</a>
+                    <a href="/register" onclick="router.navigate('/register'); return false;" class="btn btn-secondary">Register</a>
+                `;
+            }
+
+            navHTML += `
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            navbar.innerHTML = navHTML;
+        }
+
+        function renderHome() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <h1 class="page-title">Welcome to BMB Restaurant</h1>
+                <p style="text-align: center; font-size: 18px; margin-bottom: 30px; color: #666;">
+                    Experience authentic traditional flavors passed down through generations
+                </p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 40px 0;">
+                    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center;">
+                        <i class="fas fa-utensils" style="font-size: 40px; color: #8b0000; margin-bottom: 15px;"></i>
+                        <h3 style="color: #8b0000; margin-bottom: 10px;">Browse Menu</h3>
+                        <p>Discover our authentic dishes</p>
+                        <button onclick="router.navigate('/menu')" class="btn btn-primary" style="margin-top: 15px;">View Menu</button>
+                    </div>
+
+                    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center;">
+                        <i class="fas fa-shopping-cart" style="font-size: 40px; color: #8b0000; margin-bottom: 15px;"></i>
+                        <h3 style="color: #8b0000; margin-bottom: 10px;">Order Online</h3>
+                        <p>Get food delivered to your doorstep</p>
+                        <button onclick="router.navigate('/menu')" class="btn btn-primary" style="margin-top: 15px;">Order Now</button>
+                    </div>
+
+                    ${currentUser ? `
+                    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center;">
+                        <i class="fas fa-history" style="font-size: 40px; color: #8b0000; margin-bottom: 15px;"></i>
+                        <h3 style="color: #8b0000; margin-bottom: 10px;">My Orders</h3>
+                        <p>Track your orders</p>
+                        <button onclick="router.navigate('/my-orders')" class="btn btn-primary" style="margin-top: 15px;">View Orders</button>
+                    </div>
+                    ` : `
+                    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center;">
+                        <i class="fas fa-user" style="font-size: 40px; color: #8b0000; margin-bottom: 15px;"></i>
+                        <h3 style="color: #8b0000; margin-bottom: 10px;">Login/Register</h3>
+                        <p>Create account to order</p>
+                        <button onclick="router.navigate('/login')" class="btn btn-primary" style="margin-top: 15px;">Login/Register</button>
+                    </div>
+                    `}
+                </div>
+
+                <div style="background: linear-gradient(135deg, #8b0000 0%, #5a0000 100%); color: white; padding: 40px; border-radius: 12px; margin-top: 40px;">
+                    <h2 style="color: #ffcc00; margin-bottom: 15px; text-align: center;">About BMB Restaurant</h2>
+                    <p style="font-size: 16px; text-align: center; margin-bottom: 30px;">
+                        Experience authentic traditional flavors passed down through generations. 
+                        We serve the finest Indian cuisine with a modern touch.
+                    </p>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; text-align: center;">
+                        <div>
+                            <h4 style="color: #ffcc00;"><i class="fas fa-clock"></i> Opening Hours</h4>
+                            <p>10:00 AM - 11:00 PM</p>
+                        </div>
+                        <div>
+                            <h4 style="color: #ffcc00;"><i class="fas fa-phone"></i> Contact</h4>
+                            <p>+91 7275726604</p>
+                        </div>
+                        <div>
+                            <h4 style="color: #ffcc00;"><i class="fas fa-map-marker-alt"></i> Location</h4>
+                            <p>Lanka Chouraha, Bhu Varanasi</p>
+                        </div>
+                        <div>
+                            <h4 style="color: #ffcc00;"><i class="fas fa-envelope"></i> Email</h4>
+                            <p>bmb.hqq@gmail.com</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            renderNavbar();
+        }
+
+        function renderLogin() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="auth-container">
+                    <div class="auth-header">
+                        <h1>BMB Restaurant</h1>
+                        <p>Login to Your Account</p>
+                    </div>
+                    <div class="auth-body">
+                        <div id="loginError" class="alert alert-danger" style="display: none;"></div>
+                        <form id="loginForm">
+                            <div class="form-group">
+                                <label>Email Address</label>
+                                <input type="email" id="loginEmail" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Password</label>
+                                <input type="password" id="loginPassword" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">Login</button>
+                        </form>
+                        <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+                            <p>Don't have an account? <a href="#" onclick="router.navigate('/register'); return false;">Register here</a></p>
+                            <div style="margin-top: 20px;">
+                                <h3 style="color: #8b0000; margin-bottom: 10px;">Owner/Admin Login</h3>
+                                <button onclick="router.navigate('/admin/login')" class="btn btn-secondary">Go to Admin Login</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            renderNavbar();
+        }
+
+        function renderRegister() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="auth-container">
+                    <div class="auth-header">
+                        <h1>BMB Restaurant</h1>
+                        <p>Create Your Account</p>
+                    </div>
+                    <div class="auth-body">
+                        <div id="registerError" class="alert alert-danger" style="display: none;"></div>
+                        <form id="registerForm">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="regName" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Email Address</label>
+                                <input type="email" id="regEmail" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="tel" id="regPhone" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Password</label>
+                                <input type="password" id="regPassword" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">Register</button>
+                        </form>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <p>Already have an account? <a href="#" onclick="router.navigate('/login'); return false;">Login here</a></p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('registerForm').addEventListener('submit', handleRegister);
+            renderNavbar();
+        }
+
+        function renderMenu() {
+            const menuItems = db.getMenuItems();
+            const categories = [...new Set(menuItems.map(item => item.category))];
+
+            let menuHTML = '<h1 class="page-title">Our Menu</h1>';
+
+            categories.forEach(category => {
+                menuHTML += `<h2 style="color: #8b0000; margin: 30px 0 20px; padding-bottom: 10px; border-bottom: 2px solid #ffcc00;">${category}</h2>`;
+                menuHTML += '<div class="menu-grid">';
+
+                menuItems.filter(item => item.category === category).forEach(item => {
+                    menuHTML += `
+                        <div class="menu-card">
+                            <img src="${item.image}" alt="${item.name}">
+                            <div class="menu-content">
+                                <h3 style="color: #8b0000; margin-bottom: 10px;">${item.name}</h3>
+                                <p style="color: #666; margin-bottom: 10px;">${item.description}</p>
+                                <div class="menu-price">₹${item.price}</div>
+                                <div style="display: flex; gap: 10px; align-items: center;">
+                                    <input type="number" id="qty-${item.id}" value="1" min="1" max="10" style="width: 60px; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                    <button onclick="addToCart(${item.id})" class="btn btn-primary">
+                                        <i class="fas fa-cart-plus"></i> Add to Cart
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                menuHTML += '</div>';
+            });
+
+            document.getElementById('content').innerHTML = menuHTML;
+            renderNavbar();
+        }
+
+        function renderCart() {
+            const cart = db.getCart();
+            let total = 0;
+
+            let cartHTML = `
+                <h1 class="page-title">Your Cart</h1>
+                <div class="cart-container">
+            `;
+
+            if (cart.length === 0) {
+                cartHTML += `
+                    <div style="text-align: center; padding: 40px;">
+                        <i class="fas fa-shopping-cart" style="font-size: 60px; color: #ddd; margin-bottom: 20px;"></i>
+                        <h3 style="color: #666; margin-bottom: 20px;">Your cart is empty</h3>
+                        <button onclick="router.navigate('/menu')" class="btn btn-primary">Browse Menu</button>
+                    </div>
+                `;
+            } else {
+                cart.forEach((item, index) => {
+                    const itemTotal = item.price * item.quantity;
+                    total += itemTotal;
+
+                    cartHTML += `
+                        <div class="cart-item">
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                <img src="${item.image}" alt="${item.name}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;">
+                                <div>
+                                    <h4 style="color: #8b0000; margin-bottom: 5px;">${item.name}</h4>
+                                    <p style="color: #666; margin-bottom: 5px;">₹${item.price} each</p>
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <input type="number" id="cart-qty-${index}" value="${item.quantity}" min="1" max="10" 
+                                               style="width: 60px; padding: 5px; border: 1px solid #ddd; border-radius: 4px;">
+                                        <button onclick="updateCartItem(${index})" class="btn btn-primary" style="padding: 5px 10px; font-size: 14px;">
+                                            Update
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <h4 style="color: #8b0000;">₹${itemTotal}</h4>
+                                <button onclick="removeFromCart(${index})" class="btn btn-danger" style="padding: 5px 10px; font-size: 14px; margin-top: 10px;">
+                                    <i class="fas fa-trash"></i> Remove
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                cartHTML += `
+                    <div class="cart-total">
+                        <h2 style="color: #8b0000;">Total: ₹${total}</h2>
+                        <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">
+                            <button onclick="router.navigate('/menu')" class="btn btn-secondary">Continue Shopping</button>
+                            <button onclick="showCheckoutModal()" class="btn btn-primary">Proceed to Checkout</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            cartHTML += '</div>';
+            document.getElementById('content').innerHTML = cartHTML;
+            renderNavbar();
+        }
+
+        function renderMyOrders() {
+            const orders = db.getOrders();
+            const userOrders = orders.filter(order => order.userId === currentUser.id)
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            let ordersHTML = '<h1 class="page-title">My Orders</h1>';
+
+            if (userOrders.length === 0) {
+                ordersHTML += `
+                    <div style="text-align: center; padding: 50px 0;">
+                        <i class="fas fa-history" style="font-size: 60px; color: #ddd; margin-bottom: 20px;"></i>
+                        <h3 style="color: #666; margin-bottom: 20px;">No orders found</h3>
+                        <button onclick="router.navigate('/menu')" class="btn btn-primary">Browse Menu</button>
+                    </div>
+                `;
+            } else {
+                userOrders.forEach(order => {
+                    const orderDate = new Date(order.createdAt).toLocaleString();
+                    
+                    ordersHTML += `
+                        <div class="order-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                <div>
+                                    <h3 style="color: #8b0000; margin-bottom: 5px;">Order #${order.id}</h3>
+                                    <p style="color: #666;">${orderDate}</p>
+                                </div>
+                                <div>
+                                    <span class="order-status status-${order.status.toLowerCase()}">
+                                        ${order.status}
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-bottom: 15px;">
+                                <h4 style="color: #666; margin-bottom: 10px;">Items:</h4>
+                                ${order.items.map(item => `
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px; padding-left: 15px;">
+                                        <span>${item.name} x${item.quantity}</span>
+                                        <span>₹${item.price * item.quantity}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #eee; padding-top: 15px;">
+                                <div>
+                                    <p><strong>Delivery Address:</strong> ${order.address}</p>
+                                    ${order.instructions ? `<p><strong>Instructions:</strong> ${order.instructions}</p>` : ''}
+                                </div>
+                                <h3 style="color: #8b0000;">Total: ₹${order.total}</h3>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('content').innerHTML = ordersHTML;
+            renderNavbar();
+        }
+
+        function renderAdminLogin() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="auth-container" style="background: #2c2c2c; color: white;">
+                    <div class="auth-header" style="background: #1a1a1a;">
+                        <div style="width: 70px; height: 70px; background: linear-gradient(135deg, #ffcc00 0%, #ff9900 100%); 
+                                border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+                                margin: 0 auto 15px; color: #2c2c2c; font-size: 28px; font-weight: bold;">
+                            B
+                        </div>
+                        <h1 style="color: #ffcc00;">BMB Admin</h1>
+                        <p>Restaurant Management System</p>
+                    </div>
+                    <div class="auth-body">
+                        <div style="background: rgba(255, 204, 0, 0.1); border: 1px solid rgba(255, 204, 0, 0.3); 
+                                border-radius: 8px; padding: 15px; margin-bottom: 25px; text-align: center;">
+                            <p style="color: #ffcc00;">This area is for authorized personnel only</p>
+                        </div>
+                        <div id="adminError" class="alert alert-danger" style="display: none; background: rgba(220, 53, 69, 0.1);"></div>
+                        <form id="adminLoginForm">
+                            <div class="form-group">
+                                <label>Username</label>
+                                <input type="text" id="adminUsername" class="form-control" required 
+                                       style="background: rgba(255,255,255,0.1); color: white;">
+                            </div>
+                            <div class="form-group">
+                                <label>Password</label>
+                                <input type="password" id="adminPassword" class="form-control" required
+                                       style="background: rgba(255,255,255,0.1); color: white;">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block" 
+                                    style="background: linear-gradient(135deg, #ffcc00 0%, #ff9900 100%); color: #2c2c2c;">
+                                Admin Login
+                            </button>
+                        </form>
+                        <div style="text-align: center; margin-top: 25px;">
+                            <a href="#" onclick="router.navigate('/login')" style="color: #ffcc00;">← Back to Customer Login</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('adminLoginForm').addEventListener('submit', handleAdminLogin);
+            renderNavbar();
+        }
+
+        function renderAdminDashboard() {
+            const orders = db.getOrders();
+            const users = db.getUsers();
+            const menuItems = db.getMenuItems();
+
+            // Calculate stats
+            const totalOrders = orders.length;
+            const pendingOrders = orders.filter(o => o.status === 'Pending').length;
+            const deliveredOrders = orders.filter(o => o.status === 'Delivered').length;
+            const totalRevenue = orders.reduce((sum, order) => sum + order.total, 0);
+
+            let ordersTable = '';
+
+            orders.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                .forEach(order => {
+                    const orderDate = new Date(order.createdAt).toLocaleDateString();
+                    const itemsSummary = order.items.map(item => `${item.name} x${item.quantity}`).join(', ');
+                    const user = users.find(u => u.id === order.userId);
+
+                    ordersTable += `
+                        <tr>
+                            <td>#${order.id}</td>
+                            <td>
+                                <strong>${user ? user.name : 'Customer'}</strong><br>
+                                ${order.phone || ''}<br>
+                                ${order.address.substring(0, 30)}...
+                            </td>
+                            <td>${orderDate}</td>
+                            <td>${itemsSummary.substring(0, 30)}...</td>
+                            <td>₹${order.total}</td>
+                            <td>
+                                <select id="status-${order.id}" onchange="updateOrderStatus(${order.id})" 
+                                        style="padding: 5px; border: 1px solid #ddd; border-radius: 4px; cursor: pointer;">
+                                    <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                                    <option value="Accepted" ${order.status === 'Accepted' ? 'selected' : ''}>Accepted</option>
+                                    <option value="Preparing" ${order.status === 'Preparing' ? 'selected' : ''}>Preparing</option>
+                                    <option value="Delivered" ${order.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                                    <option value="Cancelled" ${order.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                                </select>
+                            </td>
+                            <td>
+                                <button onclick="deleteOrder(${order.id})" class="btn btn-danger" style="padding: 5px 10px; font-size: 12px;">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+            const dashboardHTML = `
+                <h1 class="page-title">Admin Dashboard</h1>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Orders</h3>
+                        <div class="count">${totalOrders}</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Pending Orders</h3>
+                        <div class="count">${pendingOrders}</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Delivered Orders</h3>
+                        <div class="count">${deliveredOrders}</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Revenue</h3>
+                        <div class="count">₹${totalRevenue}</div>
+                    </div>
+                </div>
+                
+                <h2 style="color: #8b0000; margin: 30px 0 20px;">All Orders</h2>
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Items</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${ordersTable}
+                    </tbody>
+                </table>
+            `;
+
+            document.getElementById('content').innerHTML = dashboardHTML;
+            renderNavbar();
+        }
+
+        function renderNotFound() {
+            document.getElementById('content').innerHTML = `
+                <div style="text-align: center; padding: 100px 0;">
+                    <h1 style="color: #8b0000; font-size: 48px; margin-bottom: 20px;">404</h1>
+                    <p style="font-size: 18px; margin-bottom: 30px;">Page not found</p>
+                    <button onclick="router.navigate('/')" class="btn btn-primary">Go Home</button>
+                </div>
+            `;
+            renderNavbar();
+        }
+
+        // =========== EVENT HANDLERS ===========
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const users = db.getUsers();
+            
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                db.saveSession({ user });
+                showAlert('Login successful!', 'success');
+                router.navigate('/');
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+                document.getElementById('loginError').textContent = 'Invalid email or password';
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const phone = document.getElementById('regPhone').value;
+            const password = document.getElementById('regPassword').value;
+            
+            const users = db.getUsers();
+            
+            // Check if user exists
+            if (users.find(u => u.email === email)) {
+                document.getElementById('registerError').style.display = 'block';
+                document.getElementById('registerError').textContent = 'Email already registered';
+                return;
+            }
+            
+            // Create new user
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                phone,
+                password,
+                role: 'customer',
+                created_at: new Date().toISOString()
+            };
+            
+            users.push(newUser);
+            db.saveUsers(users);
+            
+            // Auto login
+            currentUser = newUser;
+            db.saveSession({ user: newUser });
+            
+            showAlert('Registration successful!', 'success');
+            router.navigate('/');
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            const users = db.getUsers();
+            
+            const adminUser = users.find(u => u.email === 'admin@bmb.com' && u.password === password);
+            
+            if (username === 'admin' && adminUser) {
+                currentUser = adminUser;
+                db.saveSession({ user: adminUser });
+                router.navigate('/admin/dashboard');
+            } else {
+                document.getElementById('adminError').style.display = 'block';
+                document.getElementById('adminError').textContent = 'Invalid admin credentials';
+            }
+        }
+
+        // =========== CART FUNCTIONS ===========
+        function addToCart(itemId) {
+            if (!currentUser) {
+                router.navigate('/login');
+                return;
+            }
+            
+            const quantityInput = document.getElementById(`qty-${itemId}`);
+            const quantity = parseInt(quantityInput.value) || 1;
+            const menuItem = db.getMenuItem(itemId);
+            
+            if (!menuItem) return;
+            
+            const cart = db.getCart();
+            const existingItemIndex = cart.findIndex(item => item.id === itemId);
+            
+            if (existingItemIndex > -1) {
+                cart[existingItemIndex].quantity += quantity;
+            } else {
+                cart.push({
+                    id: menuItem.id,
+                    name: menuItem.name,
+                    price: menuItem.price,
+                    quantity: quantity,
+                    image: menuItem.image
+                });
+            }
+            
+            db.saveCart(cart);
+            showAlert(`${menuItem.name} added to cart!`, 'success');
+            renderNavbar();
+        }
+
+        function updateCartItem(index) {
+            const cart = db.getCart();
+            const quantityInput = document.getElementById(`cart-qty-${index}`);
+            const quantity = parseInt(quantityInput.value) || 1;
+            
+            if (cart[index]) {
+                cart[index].quantity = quantity;
+                db.saveCart(cart);
+                renderCart();
+                showAlert('Cart updated!', 'success');
+            }
+        }
+
+        function removeFromCart(index) {
+            const cart = db.getCart();
+            if (cart[index]) {
+                cart.splice(index, 1);
+                db.saveCart(cart);
+                renderCart();
+                showAlert('Item removed from cart!', 'success');
+            }
+        }
+
+        // =========== ORDER FUNCTIONS ===========
+        function showCheckoutModal() {
+            const cart = db.getCart();
+            if (cart.length === 0) return;
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            const modalHTML = `
+                <div id="checkoutModal" class="modal" style="display: flex;">
+                    <div class="modal-content">
+                        <button class="modal-close" onclick="closeModal()">&times;</button>
+                        <h2 style="color: #8b0000; margin-bottom: 20px;">Checkout</h2>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <h3 style="color: #8b0000; margin-bottom: 15px;">Order Summary</h3>
+                            ${cart.map(item => `
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed #ddd;">
+                                    <span>${item.name} x${item.quantity}</span>
+                                    <span>₹${item.price * item.quantity}</span>
+                                </div>
+                            `).join('')}
+                            <div style="display: flex; justify-content: space-between; margin-top: 20px; font-weight: bold; font-size: 18px;">
+                                <span>Total</span>
+                                <span>₹${total}</span>
+                            </div>
+                        </div>
+                        
+                        <form id="checkoutForm">
+                            <div class="form-group">
+                                <label>Delivery Address *</label>
+                                <textarea id="deliveryAddress" class="form-control" rows="4" required placeholder="Enter complete delivery address"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Phone Number *</label>
+                                <input type="tel" id="deliveryPhone" class="form-control" value="${currentUser.phone}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Special Instructions (Optional)</label>
+                                <textarea id="deliveryInstructions" class="form-control" rows="3" placeholder="Any special instructions"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fas fa-check-circle"></i> Place Order
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            // Remove existing modal if any
+            const existingModal = document.getElementById('checkoutModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            
+            document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                placeOrder();
+            });
+        }
+
+        function placeOrder() {
+            const cart = db.getCart();
+            const address = document.getElementById('deliveryAddress').value;
+            const phone = document.getElementById('deliveryPhone').value;
+            const instructions = document.getElementById('deliveryInstructions').value;
+            
+            if (!address.trim()) {
+                showAlert('Please enter delivery address', 'error');
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const orders = db.getOrders();
+            
+            const newOrder = {
+                id: Date.now(),
+                userId: currentUser.id,
+                items: [...cart],
+                total: total,
+                address: address,
+                phone: phone,
+                instructions: instructions,
+                status: 'Pending',
+                createdAt: new Date().toISOString()
+            };
+            
+            orders.push(newOrder);
+            db.saveOrders(orders);
+            
+            // Clear cart
+            db.saveCart([]);
+            
+            closeModal();
+            showAlert(`Order placed successfully! Order ID: #${newOrder.id}`, 'success');
+            router.navigate('/my-orders');
+        }
+
+        function updateOrderStatus(orderId) {
+            const status = document.getElementById(`status-${orderId}`).value;
+            const orders = db.getOrders();
+            const orderIndex = orders.findIndex(o => o.id === orderId);
+            
+            if (orderIndex > -1) {
+                orders[orderIndex].status = status;
+                db.saveOrders(orders);
+                showAlert(`Order #${orderId} status updated to ${status}`, 'success');
+                
+                // Refresh dashboard after 1 second
+                setTimeout(() => {
+                    renderAdminDashboard();
+                }, 1000);
+            }
+        }
+
+        function deleteOrder(orderId) {
+            if (!confirm(`Delete order #${orderId}?`)) return;
+            
+            const orders = db.getOrders();
+            const filteredOrders = orders.filter(o => o.id !== orderId);
+            db.saveOrders(filteredOrders);
+            
+            showAlert(`Order #${orderId} deleted`, 'success');
+            renderAdminDashboard();
+        }
+
+        // =========== UTILITY FUNCTIONS ===========
+        function logout() {
+            currentUser = null;
+            db.clearSession();
+            showAlert('Logged out successfully', 'success');
+            router.navigate('/');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('checkoutModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        function showAlert(message, type) {
+            // Remove existing alert
+            const existingAlert = document.querySelector('.global-alert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+            
+            const alertHTML = `
+                <div class="global-alert" style="position: fixed; top: 20px; right: 20px; z-index: 3000; padding: 15px 20px; border-radius: 8px; color: white; font-weight: 500; box-shadow: 0 4px 12px rgba(0,0,0,0.2); animation: slideInRight 0.3s ease;">
+                    ${message}
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', alertHTML);
+            
+            const alert = document.querySelector('.global-alert');
+            if (type === 'success') {
+                alert.style.background = 'linear-gradient(135deg, #4CAF50 0%, #45a049 100%)';
+            } else {
+                alert.style.background = 'linear-gradient(135deg, #f44336 0%, #d32f2f 100%)';
+            }
+            
+            setTimeout(() => {
+                alert.style.animation = 'slideOutRight 0.3s ease';
+                setTimeout(() => {
+                    alert.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        // Add animation styles
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOutRight {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+            .status-pending { background: #fff3cd; color: #856404; }
+            .status-accepted { background: #d4edda; color: #155724; }
+            .status-preparing { background: #cce5ff; color: #004085; }
+            .status-delivered { background: #d1ecf1; color: #0c5460; }
+            .status-cancelled { background: #f8d7da; color: #721c24; }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderNavbar();
+            router.route();
+        });
+    </script>
+</body>
+</html>
